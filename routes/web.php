@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\BookController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -33,6 +34,30 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Redirect the home page to the books list
+Route::get('/', function () {
+    return redirect()->route('books.index');
+});
+
+// Group routes that require authentication
+Route::middleware(['auth'])->group(function () {
+
+    /*
+     * Resource route for Books
+     *
+     * This single line automatically creates:
+     * GET    /books           → books.index   → BookController@index
+     * GET    /books/create    → books.create  → BookController@create
+     * POST   /books           → books.store   → BookController@store
+     * GET    /books/{book}    → books.show    → BookController@show
+     * GET    /books/{book}/edit → books.edit  → BookController@edit
+     * PUT    /books/{book}    → books.update  → BookController@update
+     * DELETE /books/{book}    → books.destroy → BookController@destroy
+     */
+    Route::resource('books', BookController::class);
+});
+    
 });
 
 require __DIR__.'/auth.php';
